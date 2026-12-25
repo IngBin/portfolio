@@ -1,63 +1,87 @@
 // 게임 화면이 아니라 동작 규칙만 옮긴 설명용 데모 두 개.
 // 각 데모는 상태(모델)와 그리기(뷰)를 나누고, 입력은 아래쪽에서 연결한다.
 
-/* ---------- 몬스터빌리지: 강화 버튼 ---------- */
+/* ---------- 몬스터빌리지: 장비 장착과 해제 ---------- */
 
-class EnhanceModel {
-  constructor(responseMs, onChange) {
-    this.responseMs = responseMs;
+const BASE_ATTACK = 10;
+const SWORD_ATTACK = 5;
+
+class EquipModel {
+  constructor(onChange) {
     this.onChange = onChange;
     this.reset(false);
   }
 
-  reset(waitsForResponse) {
-    (this.timers || []).forEach(clearTimeout);
-    this.timers = [];
-    this.waitsForResponse = waitsForResponse;
-    this.level = 0;
-    this.sent = 0;
-    this.pending = 0;
+  reset(subtractsFirst) {
+    this.subtractsFirst = subtractsFirst;
+    this.slot = null;
+    this.attack = BASE_ATTACK;
     this.log = [];
     this.onChange(this);
   }
 
-  press() {
-    if (this.waitsForResponse && this.pending > 0) {
-      this.write('누름: 강화 중이라 무시');
-      return;
-    }
-    const id = ++this.sent;
-    const overlapped = this.pending > 0;
-    this.pending++;
-    this.level++;
-    this.write(overlapped ? `요청 ${id} 보냄 (앞 응답이 오기 전)` : `요청 ${id} 보냄`, overlapped);
-    this.timers.push(setTimeout(() => {
-      this.pending--;
-      this.write(`응답 ${id} 받음`);
-    }, this.responseMs));
+  get isWrong() {
+    return this.attack !== BASE_ATTACK + this.slotAttack();
   }
 
-  write(text, warn = false) {
-    this.log = [...this.log, { text, warn }].slice(-6);
+  // 능력치는 슬롯에 있는 장비를 보고 계산한다.
+  slotAttack() {
+    return this.slot ? this.slot.attack : 0;
+  }
+
+  toggle() {
+    if (this.slot) this.unequip();
+    else this.equip();
     this.onChange(this);
+  }
+
+  equip() {
+    this.slot = { attack: SWORD_ATTACK };
+    this.attack += this.slotAttack();
+    this.log = [{ text: '슬롯에 장비 넣기' }, { text: `능력치 더하기 +${SWORD_ATTACK}` }];
+  }
+
+  unequip() {
+    this.log = [];
+    const steps = [() => this.clearSlot(), () => this.subtract()];
+    if (this.subtractsFirst) steps.reverse();
+    steps.forEach((step) => step());
+  }
+
+  clearSlot() {
+    this.slot = null;
+    this.log.push({ text: '슬롯 비우기' });
+  }
+
+  subtract() {
+    const amount = this.slotAttack();
+    this.attack -= amount;
+    this.log.push(amount
+      ? { text: `능력치 빼기 -${amount}` }
+      : { text: '능력치 빼기 0 (이미 빈 슬롯)', warn: true });
   }
 }
 
-function setupEnhanceDemo(root) {
-  const level = root.querySelector('[data-level]');
+function setupEquipDemo(root) {
+  const slot = root.querySelector('[data-slot]');
+  const attack = root.querySelector('[data-attack]');
+  const press = root.querySelector('[data-press]');
   const log = root.querySelector('[data-log]');
 
-  const model = new EnhanceModel(1500, (m) => {
-    level.textContent = `+${m.level}`;
-    log.replaceChildren(...m.log.map((line) => {
+  const model = new EquipModel((m) => {
+    slot.classList.toggle('empty', !m.slot);
+    attack.textContent = m.attack;
+    attack.parentElement.classList.toggle('wrong', m.isWrong);
+    press.textContent = m.slot ? '빼기' : '끼우기';
+    log.replaceChildren(...m.log.map((line, i) => {
       const li = document.createElement('li');
-      li.textContent = line.text;
-      li.classList.toggle('warn', line.warn);
+      li.textContent = `${i + 1}. ${line.text}`;
+      li.classList.toggle('warn', Boolean(line.warn));
       return li;
     }));
   });
 
-  root.querySelector('[data-press]').addEventListener('click', () => model.press());
+  press.addEventListener('click', () => model.toggle());
   root.querySelectorAll('input[type=radio]').forEach((radio) => {
     radio.addEventListener('change', () => model.reset(radio.value === 'after'));
   });
@@ -276,5 +300,5 @@ function setupGhostDemo(root) {
   new ResizeObserver(render).observe(canvas);
 }
 
-document.querySelectorAll('[data-demo=enhance]').forEach(setupEnhanceDemo);
+document.querySelectorAll('[data-demo=equip]').forEach(setupEquipDemo);
 document.querySelectorAll('[data-demo=ghost]').forEach(setupGhostDemo);

@@ -4,6 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>염재빈 · Unity 클라이언트 프로그래머</title>
+<meta name="description" content="몬스터빌리지, Parallel, 메모리편의점에서 맡은 작업과 고친 문제를 정리했습니다.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="염재빈 · Unity 클라이언트 프로그래머">
+<meta property="og:description" content="몬스터빌리지, Parallel, 메모리편의점에서 맡은 작업과 고친 문제를 정리했습니다.">
+<meta property="og:url" content="https://ingbin.github.io/portfolio/game/">
+<meta property="og:image" content="https://ingbin.github.io/portfolio/game/assets/parallel-corridor.jpg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap">
 <style>
@@ -89,24 +95,25 @@
   .duty dl div+div{border-top:2px solid #2e3759}
   .duty dt{font-weight:700;color:var(--gold)}
   .case{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:56px;margin-top:72px;align-items:start}
-  .case pre{margin-top:22px;padding:14px 16px;background:#181e36;border-radius:6px;overflow-x:auto;font:13px/1.75 Consolas,"D2Coding",monospace;letter-spacing:0}
-  .case pre del{display:block;text-decoration:none;color:#f0a49b}
-  .case pre ins{display:block;text-decoration:none;color:#a9dfa0}
-  .period{margin-top:64px;color:var(--soft)}
-  .period+.case{margin-top:28px}
-  .withai .case{margin-top:44px}
-  .withai .pair{margin-top:64px}
+  .part{margin-top:72px}
+  .part h3{font-size:26px;margin-bottom:6px}
+  .part p{color:var(--soft)}
+  .part+.case{margin-top:32px}
+  .mv h4{font-size:20px;font-weight:700;letter-spacing:-0.025em;line-height:1.45;margin-bottom:12px}
   .demo-body{padding:18px}
   .mv .choice span{background:#2b3355;border:2px solid var(--edge);border-radius:6px;color:var(--soft)}
   .mv .choice input:checked+span{background:#55639a;color:#fff;font-weight:600}
   .mv .choice input:focus-visible+span{outline:2px solid var(--gold);outline-offset:2px}
   .anvil{display:flex;align-items:center;gap:18px;margin:18px 0}
-  .slot{position:relative;flex:none;width:84px;height:84px;background:#4a3a2c;border:3px solid var(--gold);border-radius:8px;box-shadow:0 0 0 3px var(--edge)}
+  .slot{flex:none;width:84px;height:84px;background:#4a3a2c;border:3px solid var(--gold);border-radius:8px;box-shadow:0 0 0 3px var(--edge)}
   .slot svg{display:block;width:100%;height:100%;padding:10px}
-  .slot b{position:absolute;right:5px;bottom:0;font-size:17px;text-shadow:0 0 3px #000,0 0 3px #000}
+  .slot.empty svg{visibility:hidden}
+  .stat{flex:none;min-width:64px;font-size:14px;color:var(--soft)}
+  .stat b{display:block;font-size:26px;line-height:1.2;color:#fff;font-variant-numeric:tabular-nums}
+  .stat.wrong b{color:#ffb0a6}
   .press{flex:1;padding:15px;font-family:inherit;font-weight:700;font-size:18px;color:#3a2403;background:var(--gold);border:3px solid var(--edge);border-radius:8px;box-shadow:inset 0 -5px 0 #cc8a1c;cursor:pointer;touch-action:manipulation}
   .press:active{box-shadow:inset 0 3px 0 #cc8a1c;transform:translateY(1px)}
-  .log{list-style:none;height:172px;padding:10px 14px;background:#181e36;border-radius:6px;font-size:14px;color:var(--soft)}
+  .log{list-style:none;height:100px;padding:10px 14px;background:#181e36;border-radius:6px;font-size:14px;color:var(--soft)}
   .log .warn{color:#ffb0a6}
   .stores{padding:18px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .stores div{padding:12px 14px;background:#2b3355;border:2px solid var(--edge);border-radius:6px}
@@ -114,9 +121,11 @@
   .stores span{font-size:14px;color:var(--soft)}
   .stores p{grid-column:1/-1;font-size:14px;color:var(--soft);margin:0}
   .withai{margin-top:88px;padding-top:36px;border-top:3px solid var(--edge)}
-  .withai>h3{font-size:26px}
+  .withai>h3{margin-bottom:6px}
   .withai>p{max-width:680px;color:var(--soft)}
-  .pair{display:grid;grid-template-columns:1fr 1fr;gap:56px;margin:44px 0 40px}
+  .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;margin:32px 0}
+  .trio h4{font-size:17px;margin-bottom:8px}
+  .trio p{font-size:15px;color:var(--soft)}
 
   /* Parallel: 어두운 폐교와 캠코더 */
   .pl{background:#0b0e0d;color:#d5dbd6}
@@ -166,7 +175,7 @@
   @media(max-width:820px){
     section{padding:60px 0 68px}
     .duty dl div{grid-template-columns:1fr;gap:2px}
-    .case,.pair,.ghosts{grid-template-columns:minmax(0,1fr);gap:28px}
+    .case,.trio,.ghosts{grid-template-columns:minmax(0,1fr);gap:28px}
     .case{margin-top:56px}
     .withai{margin-top:64px}
     .finder{margin:0 -8px;padding:8px}
@@ -226,28 +235,45 @@
       </dl>
     </div>
 
-    <p class="period">아래 두 건은 직접 작성한 코드입니다. 이 시기에도 가끔 AI의 도움을 받았습니다.</p>
+    <div class="part">
+      <h3>직접 작성한 작업</h3>
+      <p>2026년 6월 말 전에 작성한 코드입니다. 이 시기에도 가끔 AI의 도움을 받았습니다.</p>
+    </div>
 
     <article class="case">
       <div>
-        <p class="when">2026년 3월, 직접 작성</p>
-        <h3>장비를 빼도 능력치가 그대로 남았습니다</h3>
+        <p class="when">2026년 3월</p>
+        <h4>장비를 빼도 능력치가 그대로 남았습니다</h4>
         <p>장비를 뺄 때 슬롯을 먼저 비우고 나서 능력치를 빼고 있었습니다. 능력치는 슬롯에 있는 장비를 보고 계산하는데, 그때는 이미 빈 슬롯이라 빠지는 값이 없었습니다. 능력치를 먼저 빼고 슬롯을 비우도록 순서를 바꿨습니다.</p>
         <p>같은 계산에 강화 수치도 빠져 있었습니다. 강화 수치를 식에 넣고, 끼고 있는 장비를 강화하면 이전 능력치를 뺀 뒤 새 능력치를 더하게 했습니다.</p>
       </div>
-      <div class="window">
-        <div class="bar">장비를 뺄 때</div>
-        <div class="stores">
-          <div><b>고치기 전</b><span>1. 슬롯 비우기<br>2. 능력치 빼기 (빈 슬롯이라 0)</span></div>
-          <div><b>고친 뒤</b><span>1. 능력치 빼기<br>2. 슬롯 비우기</span></div>
+      <div class="window" data-demo="equip">
+        <div class="bar">장비 장착과 해제</div>
+        <div class="demo-body">
+          <fieldset>
+            <legend>장비를 끼웠다 빼면서 공격력을 보세요.</legend>
+            <div class="choice">
+              <label><input type="radio" name="equip" value="before" checked><span>고치기 전</span></label>
+              <label><input type="radio" name="equip" value="after"><span>고친 뒤</span></label>
+            </div>
+          </fieldset>
+          <div class="anvil">
+            <div class="slot" data-slot>
+              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M25 3l4 4-14 15-5-5z" fill="#dfe6ee"/><path d="M7 15l10 10-3 2-9-9z" fill="#f3b33d"/><path d="M9 21l3 3-6 6-3-3z" fill="#a4693a"/></svg>
+            </div>
+            <p class="stat">공격력 <b data-attack></b></p>
+            <button class="press" type="button" data-press></button>
+          </div>
+          <ol class="log" data-log aria-live="polite" aria-label="처리 순서"></ol>
+          <p class="note">순서만 보여 주려고 새로 만든 예시입니다. 실제 게임 화면이 아니며 수치도 임의로 정했습니다.</p>
         </div>
       </div>
     </article>
 
     <article class="case">
       <div>
-        <p class="when">2026년 4월, 직접 작성</p>
-        <h3>전투에서 얻은 속성 코인이 로비로 돌아오면 반영되지 않았습니다</h3>
+        <p class="when">2026년 4월</p>
+        <h4>전투에서 얻은 속성 코인이 로비로 돌아오면 반영되지 않았습니다</h4>
         <p>코인 개수를 두 곳에서 들고 있던 것이 원인이었습니다. 코인을 얻으면 화면에 쓰는 값만 늘었는데, 로비에서는 서버에서 받아 둔 목록을 기준으로 그 값을 다시 채웠습니다. 얻은 만큼이 빠진 예전 개수로 돌아간 것입니다.</p>
         <p>코인을 얻을 때 두 값을 함께 올리도록 고쳤습니다. 다만 이때는 얻는 쪽만 고쳤고, 11월에 특성 강화로 코인을 쓰는 쪽에서도 같은 문제가 나와 마저 맞췄습니다. 11월 수정에는 AI를 활용했습니다.</p>
       </div>
@@ -262,48 +288,20 @@
     </article>
 
     <div class="withai">
-      <h3>2026년 6월 말부터는 AI를 많이 활용했습니다</h3>
-      <p>이때부터는 Claude에 작업을 맡겨 스크립트를 고치고 구성했습니다. 맡긴 코드는 동작 방식을 설명받아 의도와 맞는지 보고, 직접 실행해 확인합니다.</p>
-    <article class="case">
-      <div>
-        <p class="when">2026년 6월, AI 활용</p>
-        <h3>강화 버튼을 연달아 누르면 앞 강화가 끝나기 전에 다음 강화가 시작됐습니다</h3>
-        <p>강화 중인지 표시하는 값은 이미 있었습니다. 그런데 강화에 실패했을 때는 서버 응답을 기다리고, 성공했을 때는 요청만 보낸 뒤 바로 끝난 것으로 처리하고 있었습니다. 그래서 응답이 오기 전에 다시 누르면 다음 강화가 그대로 들어갔습니다.</p>
-        <p>성공했을 때도 응답을 받은 다음 끝내도록 맞췄습니다. 강화 중에 버튼을 누르면 재료와 골드를 확인하기 전에 바로 돌아갑니다.</p>
-<pre tabindex="0" aria-label="강화 처리 코드의 바뀐 부분"><del>- StartCoroutine(…equipmentsuccessPut(id, FreshSlot));</del><ins>+ yield return StartCoroutine(…equipmentsuccessPut(id, FreshSlot));</ins>  isUpgradeRunning = false;</pre>
-      </div>
-      <div class="window" data-demo="enhance">
-        <div class="bar">장비 강화</div>
-        <div class="demo-body">
-          <fieldset>
-            <legend>강화 버튼을 빠르게 여러 번 눌러 보세요.</legend>
-            <div class="choice">
-              <label><input type="radio" name="enhance" value="before" checked><span>고치기 전</span></label>
-              <label><input type="radio" name="enhance" value="after"><span>고친 뒤</span></label>
-            </div>
-          </fieldset>
-          <div class="anvil">
-            <div class="slot">
-              <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M25 3l4 4-14 15-5-5z" fill="#dfe6ee"/><path d="M7 15l10 10-3 2-9-9z" fill="#f3b33d"/><path d="M9 21l3 3-6 6-3-3z" fill="#a4693a"/></svg>
-              <b data-level>+0</b>
-            </div>
-            <button class="press" type="button" data-press>강화</button>
-          </div>
-          <ul class="log" data-log aria-live="polite" aria-label="서버 요청 기록"></ul>
-          <p class="note">순서만 보여 주려고 새로 만든 예시입니다. 실제 게임 화면이 아니며 강화는 항상 성공합니다.</p>
-        </div>
-      </div>
-    </article>
-      <div class="pair">
+      <h3>AI를 활용한 작업</h3>
+      <p>2026년 6월 말부터는 Claude에 작업을 맡겨 스크립트를 고치고 구성했습니다. 맡긴 코드는 동작 방식을 설명받아 의도와 맞는지 보고, 직접 실행해 확인합니다.</p>
+      <div class="trio">
         <article>
-          <h3>골드만 빠지고 장비가 들어오지 않았습니다</h3>
-          <p>구매 확인창을 뒤로가기로 닫으면 창만 사라지고 구매 대기는 남아 있었습니다. 다음에 다른 상품을 살 때 ‘예’를 누르면 남아 있던 구매까지 같이 실행됐습니다.</p>
-          <p>구매 상태를 구매 전, 확인 중, 처리 중으로 나누고, 뒤로가기도 ‘아니오’와 같은 취소로 처리했습니다. 서버 응답을 기다리는 동안에는 새 구매를 받지 않습니다.</p>
+          <h4>강화 버튼을 연달아 누르면 강화가 겹쳤습니다</h4>
+          <p>강화에 성공했을 때 서버에 요청만 보내고 바로 끝난 것으로 처리하고 있었습니다. 응답을 받은 다음 끝내고, 그 전에 누른 버튼은 무시하도록 고쳤습니다.</p>
         </article>
         <article>
-          <h3>장비를 끼우면 다른 장비가 목록에서 사라졌습니다</h3>
-          <p>장비를 슬롯 번호로 찾고 있었는데, 슬롯 이름에서 번호를 한 글자만 읽어 엉뚱한 장비를 가리키는 경우가 있었습니다. 장비마다 있는 고유 ID로 찾도록 바꿨습니다.</p>
-          <p>장착은 화면에 먼저 반영하고 서버 요청은 순서대로 보냅니다. 요청이 실패하면 이전 상태로 되돌린 뒤 서버 데이터를 다시 받아옵니다.</p>
+          <h4>골드만 빠지고 장비가 들어오지 않았습니다</h4>
+          <p>구매 확인창을 뒤로가기로 닫아도 구매 대기가 남아, 다음 구매 때 같이 실행됐습니다. 구매 상태를 나누고 뒤로가기도 ‘아니오’와 같은 취소로 처리했습니다.</p>
+        </article>
+        <article>
+          <h4>장비를 끼우면 다른 장비가 목록에서 사라졌습니다</h4>
+          <p>슬롯 이름에서 번호를 한 글자만 읽어 엉뚱한 장비를 가리키는 경우가 있었습니다. 장비마다 있는 고유 ID로 찾도록 바꿨습니다.</p>
         </article>
       </div>
       <p>이 밖에 골드던전 서버 연동, 스킬 프리셋, 첫 실행 동의창을 작업했습니다. 로비 스크립트 일부는 <a href="https://github.com/IngBin/unity-code-archive/tree/main/MonsterVillage" target="_blank" rel="noopener">GitHub</a>에 있으며, 6월 말 이후 AI를 활용해 바꾼 내용도 들어 있습니다.</p>
