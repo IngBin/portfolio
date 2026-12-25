@@ -9,7 +9,7 @@
 <meta property="og:title" content="염재빈 · Unity 클라이언트 프로그래머">
 <meta property="og:description" content="몬스터빌리지, Parallel, 메모리편의점에서 맡은 작업과 고친 문제를 정리했습니다.">
 <meta property="og:url" content="https://ingbin.github.io/portfolio/game/">
-<meta property="og:image" content="https://ingbin.github.io/portfolio/game/assets/parallel-corridor.jpg">
+<meta property="og:image" content="https://ingbin.github.io/portfolio/game/assets/parallel-hall.jpg">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&display=swap">
 <style>
@@ -37,7 +37,7 @@
   .intro p+p{margin-top:8px}
 
   /* 플레이 화면: 가로 게임과 세로 게임을 같은 높이로 맞춘다 */
-  .screens{display:grid;grid-template-columns:1609fr 483fr;gap:14px}
+  .screens{display:grid;grid-template-columns:1614fr 483fr;gap:14px}
   .screens img,.screens video{display:block;width:100%;height:auto;background:#000}
   .screens .tall{aspect-ratio:320/600;object-fit:cover}
   figcaption{font-size:14px;color:var(--ink-2);margin-top:10px;line-height:1.55}
@@ -131,7 +131,7 @@
   .pl{background:#0b0e0d;color:#d5dbd6}
   .pl .about,.pl .note{color:#939d96}
   .pl a:focus-visible,.pl canvas:focus-visible{outline:2px solid #ff7a3d;outline-offset:3px}
-  .pl .hall{display:block;width:100%;height:clamp(200px,34vw,420px);object-fit:cover;object-position:50% 42%;margin-bottom:56px}
+  .rules img{display:block;width:100%;height:auto;margin-bottom:20px}
   .pl h2{color:#f0f3f0}
   .ghosts{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:56px;margin-top:56px;align-items:start}
   .finder{position:relative;padding:14px}
@@ -202,8 +202,8 @@
   <!-- 임시: 플레이 영상을 받으면 아래 img를 video로 교체한다 -->
   <div class="screens">
     <figure class="wide">
-      <img src="assets/parallel-corridor.jpg" width="1609" height="905" alt="Parallel 플레이 화면. 휴대폰 카메라 너머로 어두운 폐교 복도와 창가의 귀신이 보인다.">
-      <figcaption><b>Parallel</b> 플레이어 조작과 조이스틱, 배회 귀신과 석상 귀신의 AI를 맡았습니다.</figcaption>
+      <img src="assets/parallel-hall.jpg" width="1614" height="905" alt="Parallel 플레이 화면. 불 꺼진 폐교 안에 붉은 옷을 입은 배회 귀신이 서 있다.">
+      <figcaption><b>Parallel</b> 화면 속 배회 귀신과 체육관에 나오는 석상 귀신의 AI, 플레이어 조작과 조이스틱을 맡았습니다.</figcaption>
     </figure>
     <figure class="portrait">
       <img class="tall" src="assets/memory-route.jpg" width="320" height="600" alt="메모리편의점 길 찾기 화면. 손그림 골목에서 방향 버튼으로 캐릭터를 움직인다.">
@@ -311,7 +311,6 @@
 
 <section class="pl" id="parallel">
   <div class="wrap">
-    <img class="hall" src="assets/parallel-hall.jpg" width="1614" height="905" loading="lazy" alt="Parallel 플레이 화면. 불 꺼진 학교 안에 붉은 옷을 입은 귀신이 서 있다.">
     <h2>Parallel</h2>
     <p class="about">3D 모바일 공포게임 · 4명 팀 · 2021년 · <a href="https://play.google.com/store/apps/details?id=com.BJSH.Parallel" target="_blank" rel="noopener">Google Play</a></p>
     <p class="opening">폐교에 촬영하러 들어간 유튜버가 귀신을 피해 열쇠를 찾아 탈출하는 게임입니다. 제가 AI를 맡은 귀신은 둘이고, 규칙이 서로 반대입니다. 하나는 귀신이 나를 보면 위험하고, 다른 하나는 내가 귀신을 보지 않으면 위험합니다.</p>
@@ -331,7 +330,9 @@
       </div>
       <div class="rules">
         <div>
+          <img src="assets/parallel-prowl.jpg" width="560" height="350" loading="lazy" alt="붉은 옷을 입은 배회 귀신을 확대한 화면">
           <h3>배회 귀신</h3>
+          <p>휴대폰 카메라를 켜지 않았을 때 나타나는 귀신입니다.</p>
           <p>NavMesh로 층마다 정해 둔 지점을 돌아다닙니다. 귀신에게 카메라를 달아, 플레이어가 그 안에 들어오면 쫓아오고 가까워지면 공격합니다. 시야에서 벗어나면 다시 돌던 길로 갑니다.</p>
           <p>플레이어보다 느리지만, 플레이어가 층을 옮기면 귀신도 그 층의 한 지점에서 다시 나타납니다. 길목의 문이 닫혀 있으면 다른 지점으로 방향을 바꿉니다.</p>
         </div>
